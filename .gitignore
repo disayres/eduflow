@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Environment variables (حاوی پسورد و اطلاعات حساس)
+.env
+.env.local
+
+# Build outputs
+dist/
+build/
+
+# Prisma generated client
+src/generated/
+
+# Editor
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*

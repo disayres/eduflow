@@ -1,0 +1,121 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==========================
+// Identity / Access
+// ==========================
+
+enum RoleName {
+  ADMIN
+  STUDENT
+  TEACHER
+  COUNSELOR
+}
+
+enum StaffRelationType {
+  TEACHER
+  COUNSELOR
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  roles                UserRole[]
+  studentProfile       StudentProfile?
+  staffProfile         StaffProfile?
+  organizationMembers  OrganizationMember[]
+
+  @@map("users")
+}
+
+model Role {
+  id   String   @id @default(cuid())
+  name RoleName @unique
+
+  users UserRole[]
+
+  @@map("roles")
+}
+
+model UserRole {
+  id     String @id @default(cuid())
+  userId String
+  roleId String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+  @@map("user_roles")
+}
+
+model StudentProfile {
+  id     String @id @default(cuid())
+  userId String @unique
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  staffLinks StudentStaff[]
+
+  @@map("student_profiles")
+}
+
+model StaffProfile {
+  id     String @id @default(cuid())
+  userId String @unique
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  studentLinks StudentStaff[]
+
+  @@map("staff_profiles")
+}
+
+model StudentStaff {
+  id               String            @id @default(cuid())
+  studentId        String
+  staffId          String
+  relationshipType StaffRelationType
+
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  staff   StaffProfile   @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, staffId, relationshipType])
+  @@map("student_staff")
+}
+
+model Organization {
+  id   String @id @default(cuid())
+  name String
+
+  members OrganizationMember[]
+
+  @@map("organizations")
+}
+
+model OrganizationMember {
+  id             String @id @default(cuid())
+  organizationId String
+  userId         String
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@map("organization_members")
+}
