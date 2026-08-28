@@ -71,6 +71,7 @@ model StudentProfile {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   staffLinks StudentStaff[]
+  tasks      Task[]
 
   @@map("student_profiles")
 }
@@ -118,4 +119,28 @@ model OrganizationMember {
 
   @@unique([organizationId, userId])
   @@map("organization_members")
+}
+
+// ==========================
+// Planning / Tasks
+// ==========================
+
+enum TaskStatus {
+  PENDING
+  DONE
+}
+
+model Task {
+  id        String     @id @default(cuid())
+  studentId String
+  title     String
+  subject   String
+  dueAt     DateTime?
+  status    TaskStatus @default(PENDING)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@map("tasks")
 }

@@ -4,16 +4,17 @@ import cors from "@fastify/cors"
 import jwt from "@fastify/jwt"
 import { prisma } from "./prisma"
 import { authRoutes } from "./routes/auth"
+import { taskRoutes } from "./routes/tasks"
 
 const app = Fastify({
   logger: true,
 })
 
 const start = async () => {
-  await app.register(cors, {
-    origin: "http://localhost:5173",
-  })
-
+await app.register(cors, {
+  origin: "http://localhost:5173",
+  methods: ["GET", "POST", "PATCH", "DELETE", "PUT"],
+})
   await app.register(jwt, {
     secret: process.env.JWT_SECRET!,
   })
@@ -34,6 +35,7 @@ const start = async () => {
   })
 
   await app.register(authRoutes)
+  await app.register(taskRoutes)
 
   try {
     await app.listen({ port: 3000 })

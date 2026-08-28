@@ -40,6 +40,12 @@ export async function authRoutes(app: FastifyInstance) {
             },
           },
         },
+        // اگر نقش دانش‌آموز بود، پروفایل دانش‌آموزی هم بساز
+        studentProfile:
+          role === "STUDENT" ? { create: {} } : undefined,
+        // اگر نقش معلم یا مشاور بود، پروفایل کارمندی بساز
+        staffProfile:
+          role === "TEACHER" || role === "COUNSELOR" ? { create: {} } : undefined,
       },
       include: {
         roles: { include: { role: true } },
