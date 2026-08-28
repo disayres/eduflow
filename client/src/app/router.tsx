@@ -3,11 +3,11 @@ import { AppShell } from "@/components/layout/AppShell"
 import { ProtectedRoute } from "@/app/ProtectedRoute"
 import { Placeholder } from "@/pages/Placeholder"
 import { StudentDashboard } from "@/pages/student/StudentDashboard"
-import { Login } from "@/pages/auth/Login"
-import { Register } from "@/pages/auth/Register"
 import { Tasks } from "@/pages/student/Tasks"
 import { Timer } from "@/pages/student/Timer"
 import { Progress } from "@/pages/student/Progress"
+import { Login } from "@/pages/auth/Login"
+import { Register } from "@/pages/auth/Register"
 
 export const router = createBrowserRouter([
   {
@@ -19,11 +19,11 @@ export const router = createBrowserRouter([
     element: <Login />,
   },
   {
-  path: "/register",
-  element: <Register />,
-},
+    path: "/register",
+    element: <Register />,
+  },
   {
-    element: <ProtectedRoute />,
+    element: <ProtectedRoute allowedRoles={["STUDENT"]} />,
     children: [
       {
         path: "/student",
@@ -40,6 +40,11 @@ export const router = createBrowserRouter([
           { path: "feedback", element: <Placeholder /> },
         ],
       },
+    ],
+  },
+  {
+    element: <ProtectedRoute allowedRoles={["COUNSELOR"]} />,
+    children: [
       {
         path: "/counselor",
         element: <AppShell />,
@@ -53,6 +58,11 @@ export const router = createBrowserRouter([
           { path: "analytics", element: <Placeholder /> },
         ],
       },
+    ],
+  },
+  {
+    element: <ProtectedRoute allowedRoles={["TEACHER"]} />,
+    children: [
       {
         path: "/teacher",
         element: <AppShell />,
@@ -65,6 +75,11 @@ export const router = createBrowserRouter([
           { path: "analytics", element: <Placeholder /> },
         ],
       },
+    ],
+  },
+  {
+    element: <ProtectedRoute allowedRoles={["ADMIN"]} />,
+    children: [
       {
         path: "/admin",
         element: <AppShell />,
